@@ -41,6 +41,15 @@ class AgentGuardTest(unittest.TestCase):
 		path = self.git_dir / "nvim-agent-guard/state.json"
 		return json.loads(path.read_text())
 
+	def test_lua_undo_history_is_not_mistaken_for_configuration(self):
+		undo = self.root / "nvim/undo"
+		undo.mkdir()
+		(undo / "%home%user%init.lua").write_bytes(b"Vim\x9fUnDo\xe5\x00\x02")
+		self.assertEqual(guard.layout_errors(self.root), [])
+		(undo / "misplaced.lua").write_text("vim.opt.number = true\n")
+		self.assertEqual(len(guard.layout_errors(self.root)), 1)
+		self.assertIn("misplaced.lua", guard.layout_errors(self.root)[0])
+
 	def test_counts_one_completed_change_batch(self):
 		self.event("UserPromptSubmit", turn_id="turn-1")
 		with (self.root / "nvim/lua/declan/set.lua").open("a") as file:

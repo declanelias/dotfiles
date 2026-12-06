@@ -3,8 +3,10 @@
 local parsers = {
 	"bash",
 	"haskell",
+	"html",
 	"javascript",
 	"json",
+	"kotlin",
 	"lua",
 	"markdown",
 	"markdown_inline",
@@ -17,10 +19,12 @@ local parsers = {
 }
 local filetypes = {
 	"haskell",
+	"html",
 	"javascript",
 	"javascriptreact",
 	"json",
 	"jsonc",
+	"kotlin",
 	"lua",
 	"markdown",
 	"python",
@@ -42,7 +46,8 @@ vim.api.nvim_create_autocmd("FileType", {
 	pattern = filetypes,
 	callback = function()
 		local ok = pcall(vim.treesitter.start)
-		if ok then
+		-- Native prose formatting owns Markdown list continuation indentation.
+		if ok and vim.bo.filetype ~= "markdown" then
 			vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 		end
 	end,

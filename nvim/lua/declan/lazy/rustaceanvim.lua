@@ -15,6 +15,9 @@ return {
 	init = function()
 		vim.g.rustaceanvim = {
 			server = {
+				-- The rustup-provided 1.98.0 server panics while computing
+				-- diagnostics in websocket.rs; use a pinned standalone release.
+				cmd = { vim.fn.expand("~/.local/bin/rust-analyzer-2026-10-05") },
 				default_settings = {
 					["rust-analyzer"] = {
 						cargo = {
@@ -22,7 +25,7 @@ return {
 						},
 						check = {
 							command = "check",
-							workspace = false,
+							workspace = true,
 							allTargets = false,
 						},
 					},
@@ -31,18 +34,18 @@ return {
 		}
 	end,
 	config = function()
-		-- gd/gr/<leader>l* come from the shared LspAttach map in after/plugin/lsp.lua;
+		-- Symbol navigation and code actions come from after/plugin/lsp.lua;
 		-- these are the rust-only extras. rust-analyzer ships the entire rustc render
 		-- (the --> arrows, help:, note:) in the diagnostic's data.rendered field, which
 		-- vim.diagnostic.open_float discards in favour of the truncated message — these
-		-- two are the only way to see it. Capital R/E because <leader>lr is rename.
+		-- two expose that detail alongside the other <leader>x problem mappings.
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = { "rust" },
 			callback = function(args)
 				local function map(lhs, rhs, desc)
 					vim.keymap.set("n", lhs, rhs, { buffer = args.buf, desc = desc })
 				end
-				map("<leader>lt", function()
+				map("<leader>uh", function()
 					toggle_inlay_hints(args.buf)
 				end, "Toggle Rust inlay type hints")
 				-- Ghostty maps Option+Command+I to F13 so the GUI-only chord can
@@ -50,10 +53,10 @@ return {
 				map("<F13>", function()
 					toggle_inlay_hints(args.buf)
 				end, "Toggle Rust inlay type hints (Option+Command+I)")
-				map("<leader>lR", function()
+				map("<leader>xr", function()
 					vim.cmd.RustLsp("renderDiagnostic")
 				end, "Render full rustc diagnostic (press 1 in the float to open a split)")
-				map("<leader>lE", function()
+				map("<leader>xe", function()
 					vim.cmd.RustLsp("explainError")
 				end, "Explain error from the Rust error index (rustc --explain)")
 			end,

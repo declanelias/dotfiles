@@ -15,8 +15,10 @@ vim.opt.scrolloff = 8
 vim.opt.showcmd = true
 vim.opt.confirm = true
 
-vim.opt.wrap = true
-vim.opt.linebreak = true -- wrap at word boundaries, not mid-word
+vim.opt.wrap = false
+vim.opt.linebreak = false
+vim.opt.sidescroll = 1
+vim.opt.sidescrolloff = 8
 
 vim.opt.swapfile = true -- recover unsaved work after a crash
 vim.opt.backup = false
@@ -28,3 +30,8 @@ vim.opt.updatetime = 250
 
 vim.opt.ignorecase = true -- case-insensitive search...
 vim.opt.smartcase = true -- ...unless the pattern has an uppercase letter
+
+-- Keep the runtime Rust/Python ftplugins from replacing the global Treesitter
+-- motions ([[, ]], [m, ]m, ...) with their regex-based buffer-local maps.
+vim.g.no_rust_maps = 1
+vim.g.no_python_maps = 1

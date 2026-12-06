@@ -5,7 +5,7 @@
 local M = {}
 
 local function in_rex()
-	return vim.env.REX_SESSION ~= nil and vim.env.REX_BLOCK ~= nil and vim.fn.executable("rex") == 1
+	return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= "" and vim.fn.executable("rex") == 1
 end
 
 local function open_in_rex_pane(tdf, path)
@@ -13,7 +13,8 @@ local function open_in_rex_pane(tdf, path)
 		"rex",
 		"split",
 		"--session",
-		vim.env.REX_SESSION,
+		-- Rex resolves the current session from the pane, even after it moves.
+		vim.env.REX_BLOCK,
 		"--block",
 		vim.env.REX_BLOCK,
 		"--split",

@@ -174,6 +174,10 @@ def layout_errors(root: Path) -> list[str]:
 		if path.name != "init.lua":
 			errors.append(f"Unexpected root Lua file {path.relative_to(root)}; place it under lua/declan")
 	for path in (nvim / "undo").rglob("*.lua") if (nvim / "undo").exists() else []:
+		# Persistent undo names retain the edited file's .lua extension.
+		with path.open("rb") as undo_file:
+			if undo_file.read(9) == b"Vim\x9fUnDo\xe5":
+				continue
 		errors.append(f"Generated undo directory contains Lua configuration: {path.relative_to(root)}")
 	after = nvim / "after"
 	if after.exists():

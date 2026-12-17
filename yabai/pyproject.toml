@@ -2,7 +2,10 @@
 name = "yabai-layout"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["pyobjc-framework-Cocoa; sys_platform == 'darwin'"]
+dependencies = [
+    "pyobjc-framework-Cocoa; sys_platform == 'darwin'",
+    "pyobjc-framework-ScriptingBridge; sys_platform == 'darwin'",
+]
 
 [project.scripts]
 layout = "layout.__main__:main"

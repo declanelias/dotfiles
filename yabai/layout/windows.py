@@ -2,6 +2,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from . import ghostty
 from .display import Layout, SideWindow
 from .yabai import current_windows, position_window
 
@@ -17,6 +18,10 @@ def create_side_window(window: SideWindow) -> None:
 
 
 def launch_window(side_window: SideWindow) -> int:
+    if side_window.app.driver == "ghostty":
+        return ghostty.get_or_create_window(side_window.app, side_window.window)
+    if side_window.app.driver != "open":
+        raise ValueError(f"Unknown window driver: {side_window.app.driver}")
     return open_window(side_window.app.app, resolve_args(side_window))
 
 
@@ -30,7 +35,7 @@ def resolve_args(side_window: SideWindow) -> list[str]:
 
 def open_window(app: str, args: list[str]) -> int:
     existing = {window["id"] for window in current_windows()}
-    launch = ["open", "-n", "-g", "-a", app]
+    launch = ["open", "-n", "-a", app]
     if args:
         launch.extend(["--args", *args])
     subprocess.run(launch, check=True)

@@ -1,3 +1,4 @@
 [Ghostty]
+driver = "ghostty"
 app = "Ghostty.app"
-args = ["--title={name}", "-e", "zsh", "-c", "{command}"]
+args = ["--initial-window=false"]

@@ -9,6 +9,12 @@ application = "Ghostty"
 command = "zsh"
 weight = 1
 
+[[left]]
+name = "left-2"
+application = "Ghostty"
+command = "zsh"
+weight = 1
+
 [[right]]
 name = "right-1"
 application = "Ghostty"

@@ -1,0 +1,95 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/nvim/scripts/agent_guard.py",
+              "hook",
+              "--platform",
+              "claude"
+            ],
+            "timeout": 30,
+            "statusMessage": "Recording Neovim baseline"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/nvim/scripts/agent_guard.py",
+              "hook",
+              "--platform",
+              "claude"
+            ],
+            "timeout": 30,
+            "statusMessage": "Checking for Neovim changes"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "nvim-auditor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/nvim/scripts/agent_guard.py",
+              "hook",
+              "--platform",
+              "claude"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "nvim-auditor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/nvim/scripts/agent_guard.py",
+              "hook",
+              "--platform",
+              "claude"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/nvim/scripts/agent_guard.py",
+              "hook",
+              "--platform",
+              "claude"
+            ],
+            "timeout": 120,
+            "statusMessage": "Validating Neovim configuration"
+          }
+        ]
+      }
+    ]
+  }
+}

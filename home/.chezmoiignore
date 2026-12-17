@@ -1,0 +1,3 @@
+{{ if ne .profile "work" }}
+.config/sketchybar
+{{ end }}

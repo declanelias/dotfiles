@@ -1,0 +1,12 @@
+# Personal project dependencies already used on the Mini.
+brew "cloudflared"
+brew "cocoapods"
+brew "curl"
+brew "gnupg"
+brew "gstreamer"
+brew "mpv"
+brew "opam"
+brew "pnpm"
+brew "prettier"
+brew "python@3.12"
+cask "codex"

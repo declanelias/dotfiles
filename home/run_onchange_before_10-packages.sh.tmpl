@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_INSTALL_CLEANUP=1
+if [ -x /opt/homebrew/bin/brew ]; then
+    brew_bin=/opt/homebrew/bin/brew
+elif [ -x /usr/local/bin/brew ]; then
+    brew_bin=/usr/local/bin/brew
+else
+    echo "Homebrew is required. Run ./install.sh first." >&2
+    exit 1
+fi
+# AeroSpace is published in its author's tap, not Homebrew's main cask index.
+"$brew_bin" tap nikitabobko/tap
+"$brew_bin" trust --cask nikitabobko/tap/aerospace
+"$brew_bin" bundle install --no-upgrade --file=/dev/stdin <<'BREWFILE'
+{{ include (joinPath .chezmoi.workingTree "Brewfile") }}
+{{ include (joinPath .chezmoi.workingTree (printf "profiles/%s.Brewfile" .profile)) }}
+BREWFILE

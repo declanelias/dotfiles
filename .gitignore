@@ -9,3 +9,6 @@ nvim/undo
 
 # Local machine-specific config — never commit
 .zsh/local.zsh
+
+# Python checks create local caches.
+__pycache__/

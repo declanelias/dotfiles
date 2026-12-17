@@ -1,5 +1,12 @@
-theme = Nord
+theme = Zenwritten Dark
+# Zellij's panes and interface inherit this terminal font.
+font-family = TX-02
 # hide titlebar: no title text / folder icon, traffic-light buttons float over the terminal
 macos-titlebar-style = hidden
 
+# Neovim: toggle Rust inlay hints. F13 is an otherwise-unused transport key
+# that survives the terminal and zellij; Neovim presents the real user chord.
+keybind = option+command+i=csi:25~
 
+# Left Option controls Zellij; right Option retains macOS character input.
+macos-option-as-alt = left

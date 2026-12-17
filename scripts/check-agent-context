@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Validate the repository's agent-neutral context routers and adapters."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+
+def repository_root() -> Path:
+	result = subprocess.run(
+		["git", "rev-parse", "--show-toplevel"],
+		text=True,
+		capture_output=True,
+		check=False,
+	)
+	if result.returncode != 0:
+		raise RuntimeError(result.stderr.strip() or "not inside a Git repository")
+	return Path(result.stdout.strip()).resolve()
+
+
+def main() -> int:
+	root = repository_root()
+	errors: list[str] = []
+
+	required_paths = [
+		"AGENTS.md",
+		"nvim/AGENTS.md",
+		"nvim/README.md",
+		"nvim/STYLE.md",
+		"nvim/BINDINGS.md",
+		"nvim/AUDIT.md",
+		"nvim/scripts/check-config",
+		"nvim/scripts/check-bindings",
+		".codex/hooks.json",
+		".codex/agents/nvim-auditor.toml",
+		".claude/settings.json",
+		".claude/agents/nvim-auditor.md",
+	]
+	for relative in required_paths:
+		if not (root / relative).exists():
+			errors.append(f"Missing context target: {relative}")
+
+	expected_links = {
+		"CLAUDE.md": "AGENTS.md",
+		"nvim/CLAUDE.md": "AGENTS.md",
+	}
+	for relative, expected_target in expected_links.items():
+		path = root / relative
+		if not path.is_symlink():
+			errors.append(f"{relative} must be a symlink to {expected_target}")
+		elif path.readlink().as_posix() != expected_target:
+			errors.append(f"{relative} points to {path.readlink()}, expected {expected_target}")
+
+	duplicate_rule = root / ".claude" / "rules" / "neovim.md"
+	if duplicate_rule.exists() or duplicate_rule.is_symlink():
+		errors.append(".claude/rules/neovim.md duplicates canonical nvim/AGENTS.md instructions")
+
+	root_router = root / "AGENTS.md"
+	if root_router.is_file():
+		text = root_router.read_text()
+		for reference in ("nvim/AGENTS.md", "scripts/check-agent-context", ".codex/", ".claude/"):
+			if reference not in text:
+				errors.append(f"AGENTS.md does not route readers to {reference}")
+
+	if errors:
+		for error in errors:
+			print(f"ERROR: {error}")
+		return 1
+
+	print("Agent context routers and compatibility symlinks are valid.")
+	return 0
+
+
+if __name__ == "__main__":
+	raise SystemExit(main())

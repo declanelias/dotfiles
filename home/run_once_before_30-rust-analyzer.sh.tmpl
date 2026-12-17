@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# {{ include (joinPath .chezmoi.workingTree "scripts/install-rust-analyzer.sh") | sha256sum }}
+exec /bin/sh {{ joinPath .chezmoi.workingTree "scripts/install-rust-analyzer.sh" | quote }}

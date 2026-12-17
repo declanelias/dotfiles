@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Exercise both machine profiles in disposable home directories."""
+
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CHEZMOI = shutil.which("chezmoi") or "/opt/homebrew/bin/chezmoi"
+
+
+def read_toml(path):
+    template = "{{ include " + json.dumps(str(path)) + " | fromToml | toJson }}"
+    return json.loads(subprocess.check_output([CHEZMOI, "execute-template", template]))
+
+
+def check_profile(profile):
+    with tempfile.TemporaryDirectory(prefix="dotfiles-check-") as directory:
+        stage = Path(directory)
+        home = stage / "home"
+        (home / ".codex").mkdir(parents=True)
+        config = stage / "chezmoi.toml"
+        config.write_text('[data]\nprofile = "' + profile + '"\n')
+        codex = home / ".codex/config.toml"
+        codex.write_text(
+            'model = "old"\n[projects."/example/personal"]\ntrust_level = "trusted"\n'
+            '[tui.model_availability_nux]\nexample = 3\n'
+        )
+        gitconfig = home / ".gitconfig"
+        gitconfig.write_text("[commit]\n    gpgsign = true\n")
+        before_git = gitconfig.read_bytes()
+        command = [
+            CHEZMOI, "--source", str(ROOT), "--config", str(config),
+            "--destination", str(home), "--persistent-state", str(stage / "state.db"),
+            "--cache", str(stage / "cache"),
+        ]
+        subprocess.run(command + ["apply", "--exclude", "scripts", "--force"], check=True)
+        merged = read_toml(codex)
+        shared = read_toml(ROOT / "codex/config.toml")
+        assert merged["model"] == shared["model"]
+        assert merged["projects"]["/example/personal"]["trust_level"] == "trusted"
+        assert merged["tui"]["model_availability_nux"]["example"] == 3
+        assert gitconfig.read_bytes() == before_git
+        for destination, source in [("nvim", "nvim"), ("karabiner", "karabiner"), ("rex/init.lua", "rex/init.lua")]:
+            assert (home / ".config" / destination).resolve() == ROOT / source
+        assert (home / ".aerospace.toml").resolve() == ROOT / "aerospace/aerospace.toml"
+        assert (home / ".config/sketchybar/sketchybarrc").exists() == (profile == "work")
+        aliases = (home / ".config/dotfiles/aliases.zsh").read_text()
+        assert ("alias journal=" in aliases) == (profile == "personal")
+        before_codex = codex.read_bytes()
+        subprocess.run(command + ["apply", "--exclude", "scripts", "--force"], check=True)
+        assert codex.read_bytes() == before_codex
+        assert not subprocess.check_output(command + ["status", "--exclude", "scripts"])
+        print(profile + ": links, profile selection, trust preservation, and idempotence passed")
+
+
+if __name__ == "__main__":
+    for machine_profile in ["work", "personal"]:
+        check_profile(machine_profile)

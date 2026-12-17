@@ -1,0 +1,7 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $current := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{- $current = fromToml .chezmoi.stdin -}}
+{{- end -}}
+{{- $shared := include (joinPath .chezmoi.workingTree "codex/config.toml") | fromToml -}}
+{{ mergeOverwrite $current $shared | toToml }}

@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Create a quiet-layout tab with an actual numeric name, ready to rename."""
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+zellij = shutil.which("zellij") or "/opt/homebrew/bin/zellij"
+session = os.environ.get("ZELLIJ_SESSION_NAME")
+command = [zellij, "--session", session] if session else [zellij]
+tabs = subprocess.check_output(command + ["action", "list-tabs"], text=True)
+names = [line.split(None, 2)[2] for line in tabs.splitlines()[1:] if len(line.split(None, 2)) == 3]
+number = len(names) + 1
+while str(number) in names:
+    number += 1
+
+layout = Path(__file__).resolve().parent.parent / "layouts" / "quiet.kdl"
+layout_text = layout.read_text().replace('tab name="1" {', f'tab name="{number}" {{', 1)
+arguments = command + ["action", "new-tab", "--layout-string", layout_text]
+if "--no-focus" in sys.argv[1:]:
+    arguments.append("--no-focus")
+subprocess.run(arguments, check=True)

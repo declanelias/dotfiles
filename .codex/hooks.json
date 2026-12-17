@@ -1,0 +1,66 @@
+{
+  "description": "Keep Neovim documentation current and require a periodic read-only audit.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/nvim/scripts/agent_guard.py\" hook --platform codex",
+            "timeout": 30,
+            "statusMessage": "Recording Neovim baseline"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/nvim/scripts/agent_guard.py\" hook --platform codex",
+            "timeout": 30,
+            "statusMessage": "Checking for Neovim changes"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "nvim_auditor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/nvim/scripts/agent_guard.py\" hook --platform codex",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "nvim_auditor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/nvim/scripts/agent_guard.py\" hook --platform codex",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/nvim/scripts/agent_guard.py\" hook --platform codex",
+            "timeout": 120,
+            "statusMessage": "Validating Neovim configuration"
+          }
+        ]
+      }
+    ]
+  }
+}

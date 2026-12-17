@@ -3,6 +3,16 @@ return {
 	event = { "BufWritePre" },
 	cmd = { "ConformInfo" },
 	opts = {
+		formatters = {
+			rustfmt = {
+				-- Use the toolchain's rustfmt; Mason's x86 build shadows it on PATH and won't run.
+				command = vim.fn.expand("~/.cargo/bin/rustfmt"),
+			},
+			prettierd = {
+				-- Match Homebrew's launcher Node when prettierd spawns its daemon.
+				env = { PATH = "/opt/homebrew/opt/node/bin:" .. (vim.env.PATH or "") },
+			},
+		},
 		formatters_by_ft = {
 			lua = { "stylua" },
 			python = { "black" },

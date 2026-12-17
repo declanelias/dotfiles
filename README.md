@@ -8,13 +8,18 @@ audio waveform in the menu bar.
 Install [layout](yabai/layout/__main__.py) with
 `uv tool install --editable "$HOME/dotfiles/yabai"`. Run `layout` on the
 desktop you want to arrange. It starts yabai, sets up the center stack,
-and opens fresh Ghostty windows on each side. Rex can run independently
-in the center.
+and uses Ghostty’s macOS scripting API to open side windows in one app
+instance. Allow Automation access to Ghostty if macOS prompts you.
+Rex can run independently in the center.
 
 [layout.toml](yabai/layout.toml) controls gaps, column width and the windows
 on each side. The windows run from top to bottom in file order. Each
-`weight` sets a window's share of the height left after gaps.
-[apps.toml](yabai/apps.toml) defines app names and launch arguments.
+`weight` sets a window's share of the height left after gaps. Give each
+window a unique `name`. Rerunning `layout` repositions Ghostty windows with
+matching titles on the current desktop and creates missing ones. Close a
+window and rerun `layout` to apply a new `command` or optional `font_size`
+in points. [apps.toml](yabai/apps.toml) selects the window driver and
+startup arguments for each app.
 
 ## Ownership
 

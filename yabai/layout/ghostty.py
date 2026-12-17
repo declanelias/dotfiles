@@ -5,20 +5,28 @@ from AppKit import NSRunningApplication
 from ScriptingBridge import SBApplication
 
 from .config import AppConfig, WindowConfig
+from .display import SideWindow
 from .yabai import current_windows
 
 
 BUNDLE_ID = "com.mitchellh.ghostty"
 
 
-def get_or_create_window(app: AppConfig, config: WindowConfig) -> int:
-    existing = find_window(config.name)
-    if existing is not None:
+def get_or_create_windows(windows: list[SideWindow]) -> dict[str, int]:
+    if not windows:
+        return {}
+
+    names = {side.window.name for side in windows}
+    existing = find_windows(names)
+    missing = [side for side in windows if side.window.name not in existing]
+    if not missing:
         return existing
 
-    pid, ghostty = get_ghostty(app)
-    create_window(ghostty, config)
-    return wait_for_window(config.name, pid)
+    pid, ghostty = get_ghostty(missing[0].app)
+    for side in missing:
+        create_window(ghostty, side.window)
+
+    return existing | wait_for_windows(names - existing.keys(), pid)
 
 
 def get_ghostty(app: AppConfig):
@@ -38,16 +46,13 @@ def running_instances():
     return NSRunningApplication.runningApplicationsWithBundleIdentifier_(BUNDLE_ID)
 
 
-def get_windows():
-    pids = {instance.processIdentifier() for instance in running_instances()}
-    return [window for window in current_windows() if window["pid"] in pids]
-
-
-def find_window(name: str, pid: int | None = None) -> int | None:
-    for window in get_windows():
-        if window["title"] == name and (pid is None or window["pid"] == pid):
-            return window["id"]
-    return None
+def find_windows(names: set[str], pid: int | None = None) -> dict[str, int]:
+    pids = {pid} if pid is not None else {app.processIdentifier() for app in running_instances()}
+    found = {}
+    for window in current_windows():
+        if window["pid"] in pids and window["title"] in names:
+            found.setdefault(window["title"], window["id"])
+    return found
 
 
 def create_window(ghostty, config: WindowConfig):
@@ -72,13 +77,14 @@ def configure_window(window, config: WindowConfig) -> None:
         raise RuntimeError(f"Could not name {config.name}: {tab.lastError()}")
 
 
-def wait_for_window(name: str, pid: int) -> int:
+def wait_for_windows(names: set[str], pid: int) -> dict[str, int]:
     for _ in range(50):
-        window_id = find_window(name, pid)
-        if window_id is not None:
-            return window_id
+        found = find_windows(names, pid)
+        if found.keys() == names:
+            return found
         time.sleep(0.1)
-    raise TimeoutError(f"Ghostty window {name!r} did not appear on the current desktop")
+    missing = ", ".join(sorted(names - found.keys()))
+    raise TimeoutError(f"Ghostty windows missing on the current desktop: {missing}")
 
 
 def close_window(window) -> None:

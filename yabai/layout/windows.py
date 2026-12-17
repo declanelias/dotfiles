@@ -7,22 +7,21 @@ from .display import Layout, SideWindow
 from .yabai import current_windows, position_window
 
 
-def create_side_windows(layout: Layout) -> None:
+def create_side_windows(layout: Layout) -> dict[str, int]:
+    windows = layout.left + layout.right
+    terminals = [w for w in windows if w.app.driver == "ghostty"]
+    ids = ghostty.get_or_create_windows(terminals)
+    for window in windows:
+        if window.app.driver == "open":
+            ids[window.window.name] = open_window(window.app.app, resolve_args(window))
+        elif window.app.driver != "ghostty":
+            raise ValueError(f"Unknown window driver: {window.app.driver}")
+    return ids
+
+
+def position_side_windows(layout: Layout, window_ids: dict[str, int]) -> None:
     for window in layout.left + layout.right:
-        create_side_window(window)
-
-
-def create_side_window(window: SideWindow) -> None:
-    window_id = launch_window(window)
-    position_window(window_id, window.frame)
-
-
-def launch_window(side_window: SideWindow) -> int:
-    if side_window.app.driver == "ghostty":
-        return ghostty.get_or_create_window(side_window.app, side_window.window)
-    if side_window.app.driver != "open":
-        raise ValueError(f"Unknown window driver: {side_window.app.driver}")
-    return open_window(side_window.app.app, resolve_args(side_window))
+        position_window(window_ids[window.window.name], window.frame)
 
 
 def resolve_args(side_window: SideWindow) -> list[str]:

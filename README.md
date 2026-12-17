@@ -10,7 +10,9 @@ Install [layout](yabai/layout/__main__.py) with
 desktop you want to arrange. It starts yabai, sets up the center stack,
 and uses Ghostty’s macOS scripting API to open side windows in one app
 instance. Allow Automation access to Ghostty if macOS prompts you.
-Rex can run independently in the center.
+`layout` requests all missing Ghostty windows before positioning them, then
+returns focus to the active Rex window in the center stack. If another app
+had focus, it picks the first available tiled Rex window on this desktop.
 
 [layout.toml](yabai/layout.toml) controls gaps, column width and the windows
 on each side. The windows run from top to bottom in file order. Each
@@ -20,6 +22,16 @@ matching titles on the current desktop and creates missing ones. Close a
 window and rerun `layout` to apply a new `command` or optional `font_size`
 in points. [apps.toml](yabai/apps.toml) selects the window driver and
 startup arguments for each app.
+
+Chezmoi links `~/.config/ghostty` to [ghostty](ghostty). The
+[Ghostty config](ghostty/config.ghostty) hides the title bar and traffic
+lights on new windows. [Gruvbox Kiln](ghostty/themes/Gruvbox%20Kiln) uses
+Gruvbox Dark Hard with Kiln's `#12120C` background. Import the same file in
+Rex under Settings → Themes. Set `theme = Understory` in Ghostty to switch
+back to the [Understory palette](ghostty/themes/Understory).
+
+Chezmoi creates an empty `~/.hushlogin` to suppress macOS login notices
+such as “You have mail” and “Last login” across terminals for this account.
 
 ## Ownership
 
@@ -37,6 +49,11 @@ and disabled approval prompts. Review these settings before deploying on
 another Mac. Chezmoi merges them into the live file while retaining per-machine
 project trust and other runtime settings.
 
+[The Zsh prompt](.zsh/prompt.zsh) shows the machine, current folder name,
+Git branch and a `*` for uncommitted changes. It labels `Declans-Mac-mini` as `mini`
+and `Declans-MacBook-Air` as `air`. Other machines show their short hostname.
+The prompt uses the terminal palette. The `$` matches the separators and
+turns red after a failed command.
 `.zsh/aliases.zsh` contains navigation, journal and editor shortcuts.
 The `vim` shortcut uses Neovim when installed and falls back to macOS Vim.
 Keep local overrides in the ignored `.zsh/local.zsh` and `.zsh/secrets.zsh`

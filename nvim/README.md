@@ -83,12 +83,21 @@ dependencies inherit that spec's load path unless noted otherwise.
 | `atlas.nvim` | Reviews GitHub pull requests through the authenticated `gh` CLI: PR dashboard, side-by-side review diffs, comment threads, suggestions, private notes, and review submission. Loads on `:Atlas`. | `lazy/atlas.lua` |
 | `gitsigns.nvim` | Shows Git hunks, immediate current-line blame, hunk navigation/staging/reset/preview, and index diffs. | `lazy/gitsigns.lua` |
 | `nvim-scrollbar` (`v1`) | Shows the visible portion of the file, cursor position, diagnostics, and Git changes along the right edge; skips special buffers such as picker panels. | `lazy/scrollbar.lua` |
-| `nord.nvim` | Loads Nord before UI plugins initialize their highlights. The terminal background shows through the editor. | `lazy/colorscheme.lua` |
-| `zenbones.nvim` | Retains the published grayscale Zenwritten statusline. | `lazy/colorscheme.lua`, `lazy/lualine.lua` |
-| `lush.nvim` | Supplies the color-generation engine used by Zenbones and Zenwritten. | dependency |
-| `lualine.nvim` | Renders the published Zenwritten statusline and shows the filename relative to the working directory. | `lazy/lualine.lua` |
+| `gruvbox.nvim` | Supplies the base highlights for Kiln before UI plugins initialize. | `lazy/colorscheme.lua`, `colors/kiln.lua` |
+| `lualine.nvim` | Shows the mode, relative filename, filetype, location and progress in Kiln colors. | `lazy/lualine.lua` |
 | `render-markdown.nvim` | Renders Markdown inline in Normal, command-line, and Insert modes, revealing syntax on the cursor line. Headings use built-in H1–H6 icons without background bands. Links have no extra icons. Tables render with aligned cells and borders. `<leader>um` toggles rendering for the current Markdown buffer. | `lazy/render-markdown.lua` |
 | `obsidian.nvim` | Adds wiki/Markdown link following, checkbox actions, and note commands to every Markdown file, treating the current file's directory as its workspace. Its UI renderer and `nvim-cmp` integration are disabled. | `lazy/obsidian.lua` |
+
+## Kiln colors
+
+[Kiln](colors/kiln.lua) shares its [palette](lua/declan/kiln.lua) with
+Lualine. Its `#12120C` background matches Gruvbox Kiln in Ghostty and Rex.
+Run `:colorscheme kiln` to reapply the editor colors.
+
+In Rust, methods are amber, receivers are green, and parameters are bone.
+The [Rust query](queries/rust/highlights.scm) gives named method receivers
+such as `pedal` in `pedal.process(input)` priority over parameter colors.
+Generic type parameters turn copper when rust-analyzer supplies semantic tokens.
 
 ## Snacks navigation and editing
 
@@ -164,7 +173,7 @@ pull-request dashboard, and `:Atlas` alone shows a command picker.
 Atlas automatically uses Snacks for its picker menus.
 
 The dashboard has Atlas's default Me tab (`involves:@me`) and a My PRs tab
-(`author:@me`). `@me` is whichever account the `gh` wrapper selects.
+(`author:@me`). `@me` refers to the active GitHub CLI account.
 
 Reviews open in AtlasDiff with a side-by-side layout. The viewer is pinned to
 `AtlasDiff` rather than `auto`, which would select CodeDiff because it is
@@ -175,10 +184,9 @@ Comments made with `c` collect in a pending review that `<leader>gs` submits;
 `C` posts a comment immediately. Notes (`<leader>n`) stay local and are never
 posted to GitHub.
 
-Atlas sends every GitHub request through `gh`, so the `gh` account in use must
-be able to read the repository; the dotfiles `gh` wrapper selects the MAG
-account when Neovim's working directory is under `~/mag`. Atlas recognizes a
-repository only when a remote's host is `github.com` (or `GH_HOST`); SSH host
+Atlas sends every GitHub request through `gh`, so the active account must
+have read access to the repository. Atlas recognizes a repository only
+when a remote's host is `github.com` (or `GH_HOST`). SSH host
 aliases such as `git@github-work:owner/repo.git` are not treated as GitHub
 remotes. Run
 `:checkhealth atlas` after `:Atlas` or `:Lazy load atlas.nvim` has loaded the

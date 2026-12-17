@@ -32,11 +32,13 @@ The root `Brewfile` lists Homebrew packages and Yarn. Run Homebrew separately wh
 you want to install them. Chezmoi leaves login services alone. The
 Homebrew GitHub CLI uses its usual active account.
 
-`codex/config.toml` holds shared preferences. Chezmoi merges them into the live
-file while retaining per-machine project trust and other runtime settings.
-Changes to these shared preferences require `chezmoi apply`.
+`codex/config.toml` holds shared preferences, including full filesystem access
+and disabled approval prompts. Review these settings before deploying on
+another Mac. Chezmoi merges them into the live file while retaining per-machine
+project trust and other runtime settings.
 
 `.zsh/aliases.zsh` contains navigation, journal and editor shortcuts.
+The `vim` shortcut uses Neovim when installed and falls back to macOS Vim.
 Keep local overrides in the ignored `.zsh/local.zsh` and `.zsh/secrets.zsh`
 files. Git identity, signing, credentials and application sessions remain
 local.

@@ -20,7 +20,7 @@ existing ones, and never removes unlisted packages.
 
 `gh/gh` is linked as `~/.local/bin/gh`, ahead of Homebrew's `gh` on `PATH`. Under
 `~/mag` it passes the stored `declan-mag` token as `GH_TOKEN`; elsewhere `gh`
-uses its active account (`declanelias`). The choice follows the caller's working
+leaves its active account unchanged. The choice follows the caller's working
 directory, so Neovim plugins and agents get the same account as the shell.
 
 `codex/config.toml` holds shared preferences. Chezmoi merges them into the live
@@ -66,6 +66,11 @@ new links, renders machine-specific settings, and runs changed setup scripts.
 changing their configuration. Rex needs `rex config reload`.
 
 ## Checks
+
+On macOS, `.zshrc` replaces inherited `C.UTF-8` values in `LANG`, `LC_CTYPE`,
+and `LC_ALL` with the supported `en_US.UTF-8` locale. This prevents Perl's
+`shasum` command from crashing during blink.cmp binary verification. Open a
+new shell after changing this startup configuration.
 
 ```sh
 scripts/check-chezmoi

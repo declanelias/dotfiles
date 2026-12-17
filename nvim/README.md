@@ -62,6 +62,10 @@ flush left, H2 and its body indent two spaces, H3 and its body four, and so on.
 This is visual indentation supplied by render-markdown; it adds no spaces to the
 file and is separate from the source paragraph's 80-column wrap width.
 
+On macOS, startup replaces inherited `C.UTF-8` values in `LANG`, `LC_CTYPE`,
+and `LC_ALL` with `en_US.UTF-8`. This keeps Perl-based tools such as Blink's
+binary checksum check working even when the editor bypasses shell startup.
+
 ## Plugin index
 
 The table includes every plugin pinned in `lazy-lock.json`, including support
@@ -261,6 +265,14 @@ Conform runs before save with a two-second timeout:
 
 Only the first available Prettier implementation runs. If no configured CLI
 formatter is available, Conform asks the attached LSP to format.
+
+`prettierd` prepends `/opt/homebrew/opt/node/bin` to its own PATH so its
+daemon uses the same Node as Homebrew's launcher. This avoids startup failures
+when the shell prefers Node 20, which rejects the launcher's TypeScript flag.
+
+`rustfmt` uses the executable in `~/.cargo/bin` when available, otherwise
+Homebrew's rustup executable. This supports both machines without using Mason's
+incompatible formatter binary.
 
 ### Treesitter
 

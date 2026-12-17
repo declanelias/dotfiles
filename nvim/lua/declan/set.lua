@@ -1,3 +1,13 @@
+-- GUI and existing terminal sessions can bypass the shell's locale correction.
+-- macOS Perl (used by Blink's shasum check) cannot use C.UTF-8.
+if vim.fn.has("mac") == 1 then
+	for _, name in ipairs({ "LANG", "LC_CTYPE", "LC_ALL" }) do
+		if vim.env[name] == "C.UTF-8" then
+			vim.env[name] = "en_US.UTF-8"
+		end
+	end
+end
+
 vim.opt.tabstop = 2
 vim.opt.softtabstop = 2
 vim.opt.shiftwidth = 2

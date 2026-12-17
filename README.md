@@ -6,6 +6,19 @@ machine-specific package lists. Both machines use the same keyboard bindings,
 Neovim configuration (including HTML/JSX/TSX autotags), Rex, Ghostty, and
 AeroSpace. SketchyBar is deployed only on the work machine. Worklog is retired.
 
+Install [layout](yabai/layout/__main__.py) with
+`uv tool install --editable "$HOME/dotfiles/yabai"`. Run `layout` on the
+desktop you want to arrange. It starts yabai, starts or reuses a separate
+Rex server, registers it as `side`, and sets up the center stack. Use
+`rex -S side ls` to list its sessions. Each run opens fresh side windows.
+
+[layout.toml](yabai/layout.toml) controls gaps, column width and the windows
+on each side. The windows run from top to bottom in file order. Each
+`weight` sets a window's share of the height left after gaps.
+[apps.toml](yabai/apps.toml) defines app names and launch arguments.
+The current entries launch Ghostty. Connecting side windows to the separate
+Rex server still requires a Rex client integration.
+
 ## Ownership
 
 `home/` is the chezmoi source root, selected by `.chezmoiroot`. Its symlink

@@ -1,0 +1,3 @@
+[Ghostty]
+app = "Ghostty.app"
+args = ["--title={name}", "-e", "zsh", "-c", "{command}"]

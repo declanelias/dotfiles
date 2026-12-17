@@ -1,0 +1,16 @@
+[layout]
+side_width_percent = 25
+outer_gap = 12
+inner_gap = 12
+
+[[left]]
+name = "left-1"
+application = "Ghostty"
+command = "zsh"
+weight = 1
+
+[[right]]
+name = "right-1"
+application = "Ghostty"
+command = "zsh"
+weight = 1

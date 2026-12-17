@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Right Command sends Control-Option for AeroSpace",
+                        "description": "Right Command cycles the yabai stack with H, L and Tab, otherwise sends Control-Option",
                         "manipulators": [
                             {
                                 "from": {
@@ -17,13 +17,66 @@
                                 },
                                 "to": [
                                     {
+                                        "set_variable": {
+                                            "name": "right_command_held",
+                                            "value": 1
+                                        }
+                                    },
+                                    {
                                         "key_code": "left_control",
                                         "modifiers": [
                                             "left_option"
                                         ]
                                     }
                                 ],
+                                "to_after_key_up": [
+                                    {
+                                        "set_variable": {
+                                            "name": "right_command_held",
+                                            "value": 0
+                                        }
+                                    }
+                                ],
                                 "type": "basic"
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    { "type": "variable_if", "name": "right_command_held", "value": 1 }
+                                ],
+                                "from": {
+                                    "key_code": "h",
+                                    "modifiers": { "optional": ["left_control", "left_option", "right_command"] }
+                                },
+                                "to": [
+                                    { "shell_command": "/opt/homebrew/bin/yabai -m window --focus stack.prev || /opt/homebrew/bin/yabai -m window --focus stack.last" }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    { "type": "variable_if", "name": "right_command_held", "value": 1 }
+                                ],
+                                "from": {
+                                    "key_code": "l",
+                                    "modifiers": { "optional": ["left_control", "left_option", "right_command"] }
+                                },
+                                "to": [
+                                    { "shell_command": "/opt/homebrew/bin/yabai -m window --focus stack.next || /opt/homebrew/bin/yabai -m window --focus stack.first" }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    { "type": "variable_if", "name": "right_command_held", "value": 1 }
+                                ],
+                                "from": {
+                                    "key_code": "tab",
+                                    "modifiers": { "optional": ["left_control", "left_option", "right_command"] }
+                                },
+                                "to": [
+                                    { "shell_command": "/opt/homebrew/bin/yabai -m window --focus stack.recent" }
+                                ]
                             }
                         ]
                     },

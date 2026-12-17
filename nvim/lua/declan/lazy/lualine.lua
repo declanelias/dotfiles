@@ -12,6 +12,5 @@ return {
 				{ "filename", path = 1 },
 			},
 		},
-		-- winbar is owned by dropbar.nvim now (see lazy/dropbar.lua), not lualine
 	},
 }

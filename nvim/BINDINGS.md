@@ -2,15 +2,15 @@
 
 This is the binding index for this configuration. `<leader>` is **Space**.
 
-Leader groups follow the action: `c` for code changes, `x` for problems and
-lists, `u` for display toggles, `f` for finding files/text, `w` for windows,
-`d` for debugging, and `h` for Git hunks. The remaining `l` mappings cover
-call hierarchy, Haskell tools, and Vale linting.
+Leader groups use `x` for problems and lists, `u` for display toggles,
+`f` for finding files and text, `w` for windows, and `h` for Git hunks.
+Use `s` for symbols and search tools, `g` for Git interfaces, and `l` for call
+hierarchy and Vale linting.
 
 The main tables cover every explicit mapping in `nvim/`, including mappings
 created on LSP attach or for a language/filetype. The final sections also index
 the keyboard defaults selected by this configuration for Blink, Surround,
-Obsidian, Oil, Telescope, Glance, Harpoon, Dropbar, Trouble, CodeDiff, Atlas, and DAP UI. Mouse-only
+Obsidian, Harpoon, Trouble, CodeDiff, Atlas, and Snacks. Mouse-only
 actions and stock Vim/Neovim commands are outside the index unless this
 configuration remaps or deliberately re-registers them. Auto-pair typing behavior
 is documented below as well.
@@ -35,76 +35,76 @@ plugin buffer.
 | `<leader>wo` | N | Global | Close all other windows |
 
 The `<leader>w` family is retained as a convenient alias for Vim's native
-`<C-w>` commands. Unlock-first Zellij lets both forms reach Neovim.
+`<C-w>` commands.
 
-## Files, search, breadcrumbs, and Harpoon
+## Files, search, and Harpoon
 
 | Keys | Mode | Scope | Action |
 | --- | --- | --- | --- |
-| `<leader>e` | N | Global | Toggle Oil in the current window |
-| `<leader>ff` | N | Global | Telescope: find files |
-| `<leader>fg` | N | Global | Telescope: live grep |
-| `<leader>fb` | N | Global | Telescope: open buffer list |
-| `<leader>fr` | N | Global | Telescope: find Git-tracked/untracked files |
-| `<leader>fs` | N | Global | Prompt for a string, then grep for it |
-| `<leader>;` | N | Global | Pick a Dropbar breadcrumb component/symbol |
+| `<leader>e` | N | Global | Toggle Snacks Explorer |
+| `<C-h>` | N | Global | Focus the open Explorer in this tab from an editing buffer. Otherwise move left as usual |
+| `<leader>cR` | N | Global | Rename a saved file and notify supporting language servers |
+| `<leader><Space>` | N | Global | Smart search across buffers, recent files and project files |
+| `<leader>ff` | N | Global | Find files |
+| `<leader>fg` | N | Global | Live grep with regular expressions |
+| `<leader>fs` | N | Global | Live grep for literal text |
+| `<leader>fb` | N | Global | Find open buffers |
+| `<leader>fc` | N | Global | Browse Git changes with diff previews |
+| `<leader>fr` | N | Global | Recent files |
+| `<leader>fR` | N | Global | Git files, including untracked files |
+| `<leader>fj` | N | Global | Browse jump history |
+| `<leader>ss` / `<leader>sS` | N | Global | Document / workspace symbols via LSP |
+| `<leader>sh` | N | Global | Search help tags |
+| `<leader>sk` | N | Global | Search keymaps |
+| `<leader>su` | N | Global | Browse undo history with diff previews |
+| `<leader>z` | N | Global | Toggle Zen mode |
+| `<leader>gg` | N | Global | Open Lazygit |
+| `<leader>gp` / `<leader>gi` | N | Global | Browse GitHub pull requests / issues with Snacks |
 | `<leader>a` | N | Global | Add current file to the Harpoon list |
 | `<leader>m` | N | Global | Toggle the Harpoon quick menu |
 | `<leader>1`, `<leader>2`, `<leader>3`, `<leader>4` | N | Global | Open Harpoon item 1 … 4 |
 
+Use `<leader>cR` with an uppercase R to move or rename a saved file.
+Choose an unused path. Review any import edits in other buffers before saving.
+Use `grn` to rename a symbol instead.
+
 ## LSP and diagnostics
 
-These maps are buffer-local and appear whenever an LSP client attaches.
-Kotlin buffers use the same maps when the JetBrains Kotlin server attaches.
+The configuration adds six buffer-local mappings when an LSP client attaches.
+The global keys below are Neovim defaults. Symbol actions require an attached
+server that supports the operation.
 
 | Keys | Mode | Scope | Action |
 | --- | --- | --- | --- |
-| `gd` | N | LSP buffer | Glance: peek definitions |
-| `gi` | N | LSP buffer | Glance: peek implementations |
-| `gy` | N | LSP buffer | Glance: peek type definitions |
-| `gr` | N | LSP buffer | Glance: peek references |
+| `gd` | N | LSP buffer | Go to the definition, or list multiple definitions in quickfix |
+| `]r` / `[r` | N | LSP buffer | Jump to the next / previous reference highlighted by Snacks Words |
 | `<leader>li` | N | LSP buffer | Show incoming calls to this symbol |
 | `<leader>lo` | N | LSP buffer | Show outgoing calls from this symbol |
-| `[d` | N | LSP buffer | Jump to the previous diagnostic without opening a float |
-| `]d` | N | LSP buffer | Jump to the next diagnostic without opening a float |
-| `<leader>cr` | N | LSP buffer | Rename symbol across references known to the language server |
-| `<leader>ca` | N | LSP buffer | Show code actions, fixes, and refactors |
-| `<leader>xd` | N | LSP buffer | Open the diagnostic float |
+| `<leader>uh` | N | LSP buffer | Toggle inlay hints in the current buffer |
+| `gri` | N | Global | Find implementations |
+| `grt` | N | Global | Find type definitions |
+| `grr` | N | Global | List references |
+| `grn` | N | Global | Rename the symbol |
+| `gra` | N, V | Global | Show code actions |
+| `grx` | N | Global | Run a code lens |
+| `<C-w>d` | N | Global | Show diagnostic details in a float |
+
+Inlay hints start enabled. Servers that support them display annotations
+such as inferred types without changing the source.
+
+Native `[d` and `]d` jump to the previous and next diagnostic without opening
+a float. They work globally and accept a count.
 
 Symbol rename updates buffers across files; it does not replace arbitrary
 matching text or automatically save the edits. `:w` saves the current buffer;
 `:wa` saves all modified buffers, including other files changed by rename.
 
-Neovim's default `grr`, `grn`, `gra`, `gri`, `grt`, and `grx` Normal maps and
-`gra` Visual map are deliberately removed. This lets the shorter `gr` references map
-run without waiting for a chord timeout.
-
-Symbol navigation opens a floating Glance popup with a code preview and grouped
-results, including when there is only one result. Select a location and press
-Enter to jump, or dismiss the popup to stay in the original file. See the Glance
-defaults below for navigation inside the popup.
-
 ### Rust-only
 
 | Keys | Mode | Scope | Action |
 | --- | --- | --- | --- |
-| `<leader>uh` | N | Rust buffer | Toggle Rust inlay type hints |
-| `<F13>` | N | Rust buffer | Toggle Rust inlay type hints; Ghostty sends F13 for Option+Command+I |
 | `<leader>xr` | N | Rust buffer | Render the full `rustc` diagnostic |
 | `<leader>xe` | N | Rust buffer | Explain the current error with `rustc --explain` |
-
-### Haskell-only
-
-These exist in Haskell, literate Haskell, Cabal, and Cabal-project buffers.
-
-| Keys | Mode | Action |
-| --- | --- | --- |
-| `<leader>lhh` | N | Search Hoogle for a signature |
-| `<leader>lhe` | N | Evaluate code snippets in comments |
-| `<leader>lhp` | N | Open the Cabal or `package.yaml` project file |
-| `<leader>lhr` | N | Toggle the package GHCi REPL |
-| `<leader>lhf` | N | Toggle a GHCi REPL for the current file |
-| `<leader>lhq` | N | Quit the GHCi REPL |
 
 ## Git hunks
 
@@ -127,58 +127,20 @@ file.
 
 | Keys | Mode | Scope | Action |
 | --- | --- | --- | --- |
-| `<leader>xx` | N | Global | Toggle all diagnostics in Trouble |
-| `<leader>xX` | N | Global | Toggle current-buffer diagnostics in Trouble |
+| `<leader>xx` | N | Global | Toggle current-buffer diagnostics in Trouble |
+| `<leader>xX` | N | Global | Toggle all available diagnostics in Trouble |
 | `<leader>xq` | N | Global | Toggle the quickfix list in Trouble |
 | `<leader>xl` | N | Global | Toggle the location list in Trouble |
 
-## Debugging
-
-The first debug key loads the DAP stack. The UI also opens automatically when a
-session initializes and closes when it terminates or exits.
-
-| Keys | Mode | Action |
-| --- | --- | --- |
-| `<leader>dd` | N | Open DAP UI and start/continue |
-| `<leader>d<Space>` | N | Start or continue |
-| `<leader>dl` | N | Step into |
-| `<leader>dj` | N | Step over |
-| `<leader>dh` | N | Step out |
-| `<F1>` | N | Step out |
-| `<F2>` | N | Step over |
-| `<F3>` | N | Step into |
-| `<leader>d-` | N | Restart debug session |
-| `<leader>d_` | N | Terminate session, close UI, and restore line numbers |
-| `<leader>du` | N | Toggle DAP UI and restore line numbers |
-| `<leader>db` | N | Toggle a persistent breakpoint |
-| `<leader>dgt` | N | Set DAP log level to TRACE |
-| `<leader>dge` | N | Open the DAP log |
-
 ## Folds
 
-| Keys | Mode | Action |
-| --- | --- | --- |
-| `zf` | N | Collapse every function/method body in the file into a semantic outline |
-| `zF` | N | Open every function/method fold in the file |
-| `zq` | N | Collapse function/method bodies only in the enclosing `impl`/class/trait |
-| `zQ` | N | Open function/method folds only in the enclosing `impl`/class/trait |
-| `zK` | N | Peek inside the closed fold under the cursor |
-| `zm` / `{count}zm` | N | Close one or `{count}` more fold levels across the file |
-| `zr` / `{count}zr` | N | Open one or `{count}` more fold levels across the file |
-| `zR` | N | Open every fold |
-| `zM` | N | Close every fold |
+Origami uses Neovim’s native fold commands. Files open unfolded. Use `za`
+to toggle a fold, `zo` / `zc` to open or close it, `zm` / `zr` to change
+fold depth and `zM` / `zR` to close or open everything. Origami pauses folding
+during searches. Its optional overrides for `h`, `l`, `^` and `$` are disabled.
 
-The outline actions use Treesitter's `@function.outer` and `@class.outer`
-textobjects, so methods and their enclosing `impl`/class/trait are selected by
-syntax rather than numeric fold depth. These mappings replace native `zf{motion}`
-(create a manual fold over a motion) and `zF` (create a manual fold over counted
-lines). `zm` and `zr` retain Vim's relative level-stepping semantics but route
-through UFO so its pinned `foldlevel` does not desynchronize provider folds.
-Entering level mode installs Treesitter fold ranges synchronously, with
-indentation fallback, so stepping does not wait for an asynchronous LSP fold
-response. Native `za`, `zo`/`zc`, `zO`/`zC`, `zj`/`zk`, and `zv` remain
-available. `K` retains Neovim's normal LSP-hover/keyword behavior, and `<Tab>`
-retains its normal-mode jump behavior.
+The custom `zf`, `zF`, `zq`, `zQ` and `zK` actions have been removed.
+Use `:Trouble symbols toggle` for a navigable outline beside the current file.
 
 ## Treesitter text objects and movement
 
@@ -204,7 +166,7 @@ filetype plugins from replacing these motions with buffer-local regex maps.
 
 ## Completion and snippets
 
-Blink's configured `default` preset supplies these Insert-mode maps. Each falls
+Blink's built-in `default` preset supplies these Insert-mode maps. Each falls
 back to normal Insert behavior when completion/snippet state does not apply.
 
 | Keys | Action |
@@ -263,14 +225,13 @@ do not.
 
 ## Markdown and Obsidian
 
-Enter, terminal pastes, and native `p`/`P` puts leave Markdown source line breaks
-alone while editing. Saving reflows all paragraphs at 80 columns, preserving
-Markdown structures and blank lines between paragraphs.
+Markdown wraps visually while editing. Saving runs Prettier with prose wrapping
+at 80 columns. Single newlines within a paragraph can move. Use a blank line
+to separate paragraphs or a Markdown hard break to force a line break.
 
-Marksman supplies Markdown LSP navigation: `K` shows the linked section in a
-hover popup, `gd` peeks at its definition in Glance, and `gr` peeks at references.
-Press Enter in Glance to jump to the selected definition. These work on explicit
-Markdown/wiki links, including links to headings in another file.
+Marksman supports Markdown and wiki links, including links to headings in
+another file. Use `K` for a hover preview, `gd` to follow a definition and
+`grr` for references.
 
 | Keys | Mode | Scope | Action |
 | --- | --- | --- | --- |
@@ -281,9 +242,10 @@ Markdown/wiki links, including links to headings in another file.
 The current line shows raw syntax; surrounding headings, links, and tables stay
 rendered in Normal and Insert modes.
 
-`:ValeToggle` performs the same linting toggle as `<leader>lv`. Vale starts enabled in each buffer;
-disabling it hides its diagnostics and pauses automatic checks until re-enabled.
-Re-enabling runs Vale immediately. These controls require `vale` on PATH.
+`:ValeToggle` and `<leader>lv` control Vale in the current buffer. When
+`vale` is on PATH, checks run on open, after saving, and on leaving Insert
+mode. Disabling Vale pauses checks and hides only its diagnostics. Enabling
+it runs a check immediately.
 
 Obsidian installs these Normal-mode maps in Markdown buffers:
 
@@ -297,90 +259,86 @@ Neovim's Markdown runtime also provides `]]`/`[[` for next/previous section and
 `gO` for the document outline. In Markdown buffers those runtime maps take
 precedence over the same global Treesitter class/type movement keys.
 
-## Oil buffer
+## Snacks Explorer
 
-These maps apply only inside the editable Oil directory buffer. Normal Vim
-editing commands—such as `dd` to delete a line and `p` to place it elsewhere—
-compose file operations; `:write` applies the changes.
+`<leader>e` toggles the sidebar. In the tree, press `r` on a file, edit the
+prefilled path and press Enter. The move takes effect immediately. Save changes
+first and choose an unused path. For the safeguards on the current file,
+use `<leader>cR` from its editing window.
 
-| Keys | Mode | Action |
-| --- | --- | --- |
-| `<CR>` | N, V, O | Open entry |
-| `-` | N | Parent directory |
-| `_` | N | Open Neovim's working directory |
-| `q` / `<C-c>` | N | Close Oil and restore the previous buffer |
-| `<C-l>` | N, V, O | Refresh directory |
-| `gv` / `<C-s>` | N, V, O | Open entry in a vertical split |
-| `gh` / `<C-h>` | N, V, O | Open entry in a horizontal split |
-| `gt` / `<C-t>` | N, V, O | Open entry in a new tab |
-| `gp` / `<C-p>` | N, V, O | Toggle preview |
-| `` ` `` | N | `:cd` to the Oil directory |
-| `g~` | N | Set the tab-local directory to the Oil directory |
-| `gs` | N | Change sort order |
-| `gx` | N, V, O | Open entry with an external application |
-| `g.` | N | Toggle hidden files |
-| `g\` | N | Jump to/from the trash directory |
-| `g?` | N | Show Oil's key help |
+| Keys | Normal-mode action in the tree |
+| --- | --- |
+| `<C-l>` | Return to the editor without opening the selected entry or closing Explorer |
+| `<CR>` / `l` | Open a file or toggle a directory |
+| `h` / `<BS>` / `Z` | Close directory / move up / collapse all |
+| `.` / `<C-c>` | Focus a directory / set the tab’s working directory |
+| `/`, `n` / `N` | Search visible tree rows without filtering, then jump to the next / previous match |
+| `i` | Focus the Snacks filter to find entries beyond the visible rows |
+| `<leader>/` | Grep in the selected directory |
+| `H` / `I` | Toggle hidden / ignored entries. `H` overrides jump-back here |
+| `P` / `u` / `o` | Toggle preview / refresh / open with the system application |
+| `a` | Create a file, or end the name with `/` to create a directory |
+| `r` | Rename an entry or change its path |
+| `<Tab>` / `<S-Tab>` | Mark an entry and move down / up |
+| `m` / `c` | Move / copy marked entries to the target directory, or prompt for a single entry |
+| `y` / `p` | Yank paths / paste. Yank also accepts a Visual selection |
+| `d` | Delete after confirmation. Uses system trash where available |
+| `]g` / `[g` | Next / previous Git change |
+| `]d` / `[d`, `]w` / `[w`, `]e` / `[e` | Diagnostic, warning and error motions. Explorer diagnostic badges are disabled |
+| `<C-t>` | Open a terminal in the selected directory |
+| `q` / `<Esc>` | Close Explorer |
 
-The `g` variants for split/tab/preview are convenient local aliases for Oil's
-Control-key defaults; unlock-first Zellij lets both forms reach Neovim.
+The Snacks prompts for creating and copying entries use `<CR>` to confirm,
+`<Up>` / `<Down>` for history, and `<Tab>` for completion. Escape leaves
+Insert mode, then `q` or Escape cancels. The rename action uses Neovim's
+input prompt.
 
 ## Plugin-window defaults
 
-These keys are not authored individually in this repo; they come from the
-default plugin setups selected here. They are included because they are useful
-once one of the configured plugin windows is open.
+### Snacks picker
 
-### Telescope picker
+These defaults also apply to Atlas picker menus. Source-specific actions below
+take precedence. Use `?` in Normal mode for pane-specific help.
 
 | Keys | Mode | Action |
 | --- | --- | --- |
-| `<C-n>` / `<Down>` | I | Next result |
-| `<C-p>` / `<Up>` | I | Previous result |
-| `j` / `k` | N | Next / previous result |
-| `<CR>` | I, N | Open selected result |
-| `<C-x>` / `<C-v>` / `<C-t>` | I, N | Open in split / vertical split / tab |
-| `<Tab>` / `<S-Tab>` | I, N | Toggle selection and move down / up |
-| `<C-q>` | I, N | Send results to quickfix and open it |
-| `<M-q>` | I, N | Send selected results to quickfix and open it |
-| `<C-u>` / `<C-d>` | I, N | Scroll preview up / down |
-| `<C-f>` / `<C-k>` | I, N | Scroll preview left / right |
-| `<PageUp>` / `<PageDown>` | I, N | Scroll result list |
-| `<M-f>` / `<M-k>` | I, N | Scroll result list left / right |
-| `<C-c>` | I | Close picker |
-| `<Esc>` | N | Close picker |
-| `<C-/>` (often `<C-_>`) | I | Show picker mappings |
-| `?` | N | Show picker mappings |
-| `H` / `M` / `L` | N | Move to top / middle / bottom result |
-| `gg` / `G` | N | Move to first / last result |
-| `<C-l>` | I | Complete the tag under the prompt cursor |
-| `<C-r><C-w>` / `<C-r><C-a>` | I | Insert the original word / WORD into the prompt |
-| `<C-r><C-f>` / `<C-r><C-l>` | I | Insert the original filename / line into the prompt |
-| `<C-w>` | I | Delete the previous prompt word |
+| `<CR>` / `<S-CR>` | I, N | Confirm / pick a window and jump |
+| `<C-j>` / `<C-k>`, `<C-n>` / `<C-p>`, `<Down>` / `<Up>` | I, N | Next / previous result |
+| `j` / `k`, `gg` / `G` | N | Next / previous, first / last result |
+| `<Tab>` / `<S-Tab>` | I, N | Toggle selection and advance / retreat. Also works in Visual mode in the list |
+| `<C-a>` / `<C-q>` | I, N | Select all / send to quickfix |
+| `<C-f>` / `<C-b>` | I, N | Scroll preview down / up |
+| `<C-d>` / `<C-u>` | I, N | Scroll results down / up |
+| `<C-s>` / `<C-v>` / `<C-t>` | I, N | Open in split / vertical split / tab |
+| `<C-Up>` / `<C-Down>` | I, N | Previous / next input history |
+| `<C-g>` | I, N | Toggle live mode in input. Print the path in the Normal-mode list |
+| `<M-w>` / `<M-m>` / `<M-p>` | I, N | Cycle windows / maximize / toggle preview |
+| `<M-h>` / `<M-i>` / `<M-f>` / `<M-d>` | I, N | Toggle hidden files / ignored files / following symlinks / inspect item |
+| `<M-r>` | I, N | Toggle regular expressions in the input |
+| `<C-w>H`, `<C-w>J`, `<C-w>K`, `<C-w>L` | N | Move layout left, down, up or right |
+| `<C-r>#`, `<C-r>%`, `<C-r><C-p>` | I | Insert alternate, current or full file path |
+| `<C-r><C-a>`, `<C-r><C-w>`, `<C-r><C-f>`, `<C-r><C-l>` | I | Insert WORD, word, file or line |
+| `/` / `i` | N | Toggle input/list focus / focus input from list or preview |
+| `zt` / `zz` / `zb` | N | Position selected row at top, center or bottom in the list |
+| `<C-c>` | I | Cancel |
+| `q` / `<Esc>` | N | Cancel. In Insert mode, Escape first returns to Normal mode |
+| `<C-x>` / `dd` | I, N / N | Delete buffer from buffer picker input / list |
+| `<M-g>` / `<M-b>` | I, N | Keymap picker input only. Toggle global / buffer mappings |
+| `<Tab>` / `<C-r>` | I, N | Git status input only. Stage or unstage / restore changes |
+| `<C-y>` / `<C-S-y>` | I, N | Undo picker input only. Yank added / deleted lines |
 
-`<C-j>` is deliberately a no-op in Telescope's Insert mode so it cannot add a
-newline to the prompt.
+### Snacks GitHub and Lazygit
 
-### Glance popup
-
-These Normal-mode defaults apply inside Glance. The popup initially focuses
-the results list; the code preview is editable.
-
-| Keys | Scope | Action |
-| --- | --- | --- |
-| `j` / `k`, `<Down>` / `<Up>` | List | Next / previous item |
-| `<Tab>` / `<S-Tab>` | List, preview | Next / previous location, skipping groups and cycling |
-| `<C-u>` / `<C-d>` | List | Scroll preview up / down |
-| `<CR>` / `o` | List | Jump to selected location and close popup |
-| `v` / `s` / `t` | List | Open selected location in vertical split / split / tab |
-| `l` / `h` | List | Open / close result group |
-| `<leader>l` | List, preview | Switch focus between list and code preview |
-| `q` / `Q` / `<Esc>` | List | Close popup |
-| `Q` | Preview | Close popup |
-| `<C-q>` | List | Send locations to the built-in quickfix list |
-
-Jump keys ignore queued callbacks after the popup closes.
-`:Glance resume` reopens the most recently closed preview session.
+- GitHub picker input uses `<M-b>` to browse and `<C-y>` to copy the URL.
+  In its list `y` copies the URL in Normal or Visual mode. Enter opens actions.
+- In a GitHub issue or PR buffer, `<CR>` opens actions, `i` edits, `a` comments,
+  `c` closes the issue or PR, and `o` reopens it, where available.
+- In a PR diff preview, `a` comments and `<CR>` opens actions in Normal or
+  Visual mode. In a GitHub editor, `<C-s>` submits in Normal or Insert mode.
+  In Normal mode, `R` resets the draft to its template when available.
+- Lazygit handles its own terminal keys. Press `?` for contextual help or
+  `q` to quit. In the Snacks terminal, double Escape enters Normal mode,
+  where `q` hides the terminal and `gf` opens the file under the cursor.
 
 ### Harpoon quick menu
 
@@ -389,32 +347,6 @@ Jump keys ignore queued callbacks after the popup closes.
 | `<CR>` | Open selected Harpoon item |
 | `q` / `<Esc>` | Close the menu |
 | `:write` | Save edited list and close the menu |
-
-### Dropbar picker and menu
-
-After `<leader>;`, press one of the displayed `a`–`z` pivot labels to choose a
-breadcrumb. If that component opens a menu:
-
-| Keys | Action |
-| --- | --- |
-| `<CR>` | Select the component under the cursor |
-| `i` | Open fuzzy finding within the menu |
-| `q` / `<Esc>` | Close the menu |
-
-### DAP UI
-
-Actions apply only where the current DAP UI element supports them.
-
-| Keys | Action |
-| --- | --- |
-| `<CR>` / double-click | Expand or collapse item |
-| `o` | Open/jump to item |
-| `d` | Remove item |
-| `e` | Edit value/expression |
-| `r` | Send item to REPL |
-| `t` | Toggle item |
-| `w` | Add item to watches |
-| `q` / `<Esc>` | Close a DAP floating window |
 
 ### Trouble window
 
@@ -451,7 +383,7 @@ Trouble keeps normal `j`/`k` movement and adds:
 These Normal-mode mappings apply within CodeDiff's tab and buffers and are
 restored when leaving its views. A session scope includes both diff buffers
 and the file or history panel. In CodeDiff, `<leader>e` focuses the file panel
-instead of Oil. Diff-buffer `<leader>hs` and `<leader>hr` use CodeDiff's hunk
+instead of Snacks Explorer. Diff-buffer `<leader>hs` and `<leader>hr` use CodeDiff's hunk
 operations instead of Gitsigns. `q`, `t`, `gf`, `do`, and `dp` also have the
 CodeDiff meanings below rather than their normal editing meanings.
 
@@ -499,7 +431,7 @@ tree view. Ordinary `j`/`k` move the selection and Enter opens it.
 | `zO` / `zC` / `zA` | File/history panel | Open / close / toggle directory fold recursively |
 | `zR` / `zM` | File/history panel | Open / close all directory folds |
 
-These panel fold keys replace the global UFO fold actions within the panel.
+Panel fold keys act on the directory tree.
 History fold keys apply to directory nodes, while Enter expands commits.
 
 ### CodeDiff merge conflicts
@@ -531,15 +463,15 @@ shares its prefix. In AtlasDiff windows:
 
 - `c`, `C`, `s`, `S` (Normal and Visual), `x`, `i`, `t`, `r`, `R`, `A`, `-`,
   `dd`, `gc`, `gf`, `gx`, `za`/`zA`, and `q` have the Atlas meanings below
-  instead of their editing or Oil meanings; Visual `S` replaces
+  instead of their usual editing actions; Visual `S` replaces
   nvim-surround's Visual `S{char}`, and the explorer's `gy` copies the pull
   request URL.
-- `<leader>e` focuses the changed-file explorer instead of Oil, `K` shows
+- `<leader>e` focuses the changed-file explorer instead of Snacks Explorer, `K` shows
   file/commit details instead of LSP hover, and `]h` / `[h` move between diff
   hunks instead of Gitsigns hunks.
-- `<leader>f` runs Atlas's changed-file finder immediately, so Telescope's
-  `<leader>ff`, `<leader>fg`, `<leader>fb`, `<leader>fr`, and `<leader>fs` are
-  unreachable there.
+- `<leader>f` runs Atlas’s changed-file finder immediately, so the global
+  `<leader>f` shortcuts are unavailable there. `]r` and `[r` navigate commits
+  in AtlasDiff, taking precedence over reference jumps.
 
 In pull-request and issue detail views, `<leader>m` toggles raw/rendered
 description instead of opening the Harpoon quick menu.

@@ -24,7 +24,7 @@ return {
 			min_chars = 2,
 		},
 		ui = {
-			enable = false, -- render-markdown.nvim owns the Markdown display.
+			enable = false,
 		},
 	},
 }

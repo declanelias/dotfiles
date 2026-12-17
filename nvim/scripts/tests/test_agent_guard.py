@@ -59,6 +59,12 @@ class AgentGuardTest(unittest.TestCase):
 		self.assertIsNone(self.event("Stop", turn_id="turn-1"))
 		self.assertEqual(self.state()["completed_edits"], 1)
 
+	def test_formatter_flags_are_not_lazy_keys(self):
+		(self.root / "nvim/lua/declan/example.lua").write_text(
+			'return { keys = { { "-", "open" } }, prepend_args = { "--prose-wrap", "always" } }'
+		)
+		self.assertEqual([lhs for lhs, _, _ in guard.binding_occurrences(self.root)], ["-"])
+
 	def test_mapping_change_requires_bindings_edit(self):
 		self.event("UserPromptSubmit", turn_id="turn-2")
 		with (self.root / "nvim/lua/declan/set.lua").open("a") as file:

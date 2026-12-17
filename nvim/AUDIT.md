@@ -9,7 +9,7 @@ never edits configuration or documentation itself.
 2. Run `nvim/scripts/check-config` and `nvim/scripts/check-bindings`.
 3. Confirm every Lua file parses and StyLua reports no drift.
 4. Confirm Neovim starts headlessly and Lazy specs load without errors.
-5. Inspect representative Lua, Markdown, Oil, Rust, and Haskell behavior when
+5. Inspect representative Lua, Markdown, Snacks Explorer, and Rust behavior when
    relevant to the current configuration.
 6. Compare explicit global, buffer-local, LSP, language, and plugin-buffer maps
    with `BINDINGS.md`.

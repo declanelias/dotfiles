@@ -100,10 +100,9 @@ def binding_occurrences(root: Path) -> list[tuple[str, str, str]]:
 			r"(?<!function )\bmap\s*\(\s*(?:(?:\{[^}]*\}|[\"'][nvisxoct!]+[\"'])\s*,\s*)?[\"']([^\"']+)[\"']",
 			re.S,
 		),
-		re.compile(r"\{\s*[\"']((?:<leader>|<F\d+>|-)[^\"']*)[\"']\s*,", re.I),
+		re.compile(r"\{\s*[\"']((?:<leader>|<F\d+>|-(?!-[a-z]))[^\"']*)[\"']\s*,", re.I),
 		re.compile(r"[\"'](<leader>[^\"']+)[\"']\s*,", re.I),
 	]
-	oil_pattern = re.compile(r"\[\s*[\"']([^\"']+)[\"']\s*\]\s*=\s*(?:\{|[\"']actions\.)")
 	results: dict[tuple[str, str], str] = {}
 	for path in qualifying_files(root):
 		if path.suffix != ".lua":
@@ -113,7 +112,7 @@ def binding_occurrences(root: Path) -> list[tuple[str, str, str]]:
 		line_starts = [0]
 		for match in re.finditer("\n", text):
 			line_starts.append(match.end())
-		for pattern in patterns + ([oil_pattern] if path.name == "oil.lua" else []):
+		for pattern in patterns:
 			for match in pattern.finditer(text):
 				lhs = canonical_lhs(match.group(1))
 				if not looks_like_lhs(lhs):
@@ -122,10 +121,6 @@ def binding_occurrences(root: Path) -> list[tuple[str, str, str]]:
 				nearby = " ".join(line.strip() for line in lines[line_number : line_number + 7])
 				nearby = re.sub(r"\s+", " ", nearby)[:800]
 				source = path.relative_to(root).as_posix()
-				# nvim-dap uses this prefix only as a Lazy load trigger; the actual
-				# mappings are declared below it and are discovered independently.
-				if path.name == "dap.lua" and lhs == "<leader>d" and "keys =" in nearby:
-					continue
 				results[(lhs, source)] = nearby
 	return [(lhs, source, nearby) for (lhs, source), nearby in sorted(results.items())]
 

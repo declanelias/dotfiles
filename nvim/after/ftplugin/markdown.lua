@@ -1,4 +1,5 @@
-require("declan.prose").setup()
-
--- render-markdown owns conceallevel and concealcursor per window, including
--- restoring their original values when rendering is toggled off.
+vim.opt_local.wrap = true
+vim.opt_local.linebreak = true
+vim.opt_local.breakindent = true
+vim.opt_local.list = false
+vim.opt_local.formatoptions:remove({ "a", "t", "c" })

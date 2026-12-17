@@ -23,10 +23,9 @@ installed plugins.
 | Plugin behavior | Matching file under `lua/declan/lazy/` |
 | Shared LSP and diagnostics | `after/plugin/lsp.lua` |
 | Rust tooling | `lua/declan/lazy/rustaceanvim.lua` |
-| Haskell tooling | `lua/declan/lazy/haskell-tools.lua` |
 | Treesitter | `lua/declan/lazy/treesitter.lua` and `after/plugin/treesitter.lua` |
-| Colors and highlights | `lua/declan/lazy/colorscheme.lua` and `after/plugin/colors.lua` |
-| Markdown/text behavior | `lua/declan/prose.lua` and `after/ftplugin/` |
+| Editor and statusline themes | `lua/declan/lazy/colorscheme.lua` and `lua/declan/lazy/lualine.lua` |
+| Markdown/text behavior | `after/ftplugin/` and `lua/declan/lazy/conform.lua` |
 | Plugin inventory | `lazy-lock.json` and `README.md` |
 | Binding inventory | Owning mapping source and `BINDINGS.md` |
 | Agent automation | `scripts/agent_guard.py`, `../.codex/`, and `../.claude/` |
@@ -34,11 +33,9 @@ installed plugins.
 ## Invariants
 
 - Rustaceanvim owns `rust-analyzer`; shared LSP setup must not start it.
-- Haskell-tools owns HLS; shared LSP setup must not start it.
-- Markview is intentionally disabled unless both its spec and documentation say
-  otherwise.
-- Oil replaces netrw, hides `.git`, and shows Git-ignored entries.
-- UFO's provider order is LSP, then Treesitter, then indentation.
+- Render Markdown owns the Markdown display. Conform runs Prettier for reflow.
+- Snacks Explorer replaces netrw, hides `.git`, and shows Git-ignored entries.
+- Origami's provider order is LSP, then Treesitter, then indentation.
 - Markdown buffer-local runtime mappings intentionally override some global
   Treesitter class/type mappings.
 - Plugin-default mappings are part of `BINDINGS.md`; a `lazy-lock.json` change

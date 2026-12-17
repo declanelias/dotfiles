@@ -15,7 +15,6 @@ return {
 			local bufnr = vim.api.nvim_get_current_buf()
 			vim.b[bufnr].vale_disabled = not vim.b[bufnr].vale_disabled
 			local enabled = not vim.b[bufnr].vale_disabled
-			-- Keep late results from an in-flight Vale run hidden while disabled.
 			vim.diagnostic.enable(enabled, { bufnr = bufnr, ns_id = vale_namespace })
 			if enabled then
 				lint.try_lint("vale")

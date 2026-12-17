@@ -5,13 +5,13 @@ return {
 	keys = {
 		{
 			"<leader>xx",
-			"<cmd>Trouble diagnostics toggle<cr>",
-			desc = "All diagnostics",
+			"<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
+			desc = "Buffer diagnostics",
 		},
 		{
 			"<leader>xX",
-			"<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
-			desc = "Buffer diagnostics",
+			"<cmd>Trouble diagnostics toggle<cr>",
+			desc = "All diagnostics",
 		},
 		{
 			"<leader>xq",

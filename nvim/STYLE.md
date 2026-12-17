@@ -29,9 +29,9 @@ copying these rules.
 - Declare dependencies beside the plugin that owns them.
 - Lazy-load with `keys`, `event`, `cmd`, or `ft` when doing so preserves the
   required behavior.
-- Add a short rationale for deliberately eager plugins and unusual workarounds.
-- Keep Rust LSP ownership in `rustaceanvim`, Haskell LSP ownership in
-  `haskell-tools`, and shared servers in `after/plugin/lsp.lua`.
+- Document deliberately eager plugins and unusual workarounds in `README.md`.
+- Keep Rust LSP ownership in `rustaceanvim` and shared servers in
+  `after/plugin/lsp.lua`.
 - Prefer local helper functions over repeated setup logic, but keep helpers
   close to their only caller.
 

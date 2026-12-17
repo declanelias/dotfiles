@@ -3,6 +3,7 @@
 nvim/undo
 
 .omc/*
+.claude/settings.local.json
 
 # Local secrets — never commit
 .zsh/secrets.zsh

@@ -1,69 +1,84 @@
 # Dotfiles
 
-Chezmoi deploys this repository to the work MacBook and personal Mac mini.
-The common configuration follows the MacBook; `profiles/` contains the small
-machine-specific package lists. Both machines use the same keyboard bindings,
-Neovim configuration (including HTML/JSX/TSX autotags), Rex, Ghostty, and
-AeroSpace. SketchyBar is deployed only on the work machine. Worklog is retired.
+Chezmoi manages one personal macOS setup. Rex handles terminal tabs and
+panes, and Karabiner supplies keyboard remaps.
+[SketchyBar Scope](sketchybar/sketchybar-scope/README.md) draws a live
+audio waveform in the menu bar.
 
 Install [layout](yabai/layout/__main__.py) with
 `uv tool install --editable "$HOME/dotfiles/yabai"`. Run `layout` on the
-desktop you want to arrange. It starts yabai, starts or reuses a separate
-Rex server, registers it as `side`, and sets up the center stack. Use
-`rex -S side ls` to list its sessions. Each run opens fresh side windows.
+desktop you want to arrange. It starts yabai, sets up the center stack,
+and opens fresh Ghostty windows on each side. Rex can run independently
+in the center.
 
 [layout.toml](yabai/layout.toml) controls gaps, column width and the windows
 on each side. The windows run from top to bottom in file order. Each
 `weight` sets a window's share of the height left after gaps.
 [apps.toml](yabai/apps.toml) defines app names and launch arguments.
-The current entries launch Ghostty. Connecting side windows to the separate
-Rex server still requires a Rex client integration.
 
 ## Ownership
 
-`home/` is the chezmoi source root, selected by `.chezmoiroot`. Its symlink
+`.chezmoi/` is the chezmoi source root, selected by `.chezmoiroot`. Its symlink
 templates point into the existing repository folders, keeping paths such as
 `~/dotfiles/nvim` stable. Editing these sources takes effect as soon as the
 application reloads them; chezmoi manages installation of the links.
 
-`Brewfile` declares shared packages. `profiles/work.Brewfile` and
-`profiles/personal.Brewfile` add the machine's packages. The package script runs
-when its rendered contents change, installs missing packages without upgrading
-existing ones, and never removes unlisted packages.
-
-`gh/gh` is linked as `~/.local/bin/gh`, ahead of Homebrew's `gh` on `PATH`. Under
-`~/mag` it passes the stored `declan-mag` token as `GH_TOKEN`; elsewhere `gh`
-leaves its active account unchanged. The choice follows the caller's working
-directory, so Neovim plugins and agents get the same account as the shell.
+The root `Brewfile` lists Homebrew packages and Yarn. Run Homebrew separately when
+you want to install them. Chezmoi leaves login services alone. The
+Homebrew GitHub CLI uses its usual active account.
 
 `codex/config.toml` holds shared preferences. Chezmoi merges them into the live
 file while retaining per-machine project trust and other runtime settings.
 Changes to these shared preferences require `chezmoi apply`.
 
-The personal profile generates the Mini's journal and directory aliases at
-`~/.config/dotfiles/aliases.zsh`. Both machines retain their ignored
-`.zsh/local.zsh` and `.zsh/secrets.zsh` files. Git identity/signing, credentials,
-agent-system installation, knowledge synchronization, and application sessions
-remain owned by their existing systems and are not copied by chezmoi.
+`.zsh/aliases.zsh` contains navigation, journal and editor shortcuts.
+Keep local overrides in the ignored `.zsh/local.zsh` and `.zsh/secrets.zsh`
+files. Git identity, signing, credentials and application sessions remain
+local.
 
 ## Install and update
 
-Install Homebrew, clone this repository at `~/dotfiles`, then run:
+On a new Mac with Homebrew and GitHub SSH access, run
 
 ```sh
-cd ~/dotfiles
-./install.sh
+brew install chezmoi
+chezmoi --source "$HOME/dotfiles" init --apply git@github.com:declanelias/dotfiles.git
 ```
 
-The bootstrap installs chezmoi and initializes it from this checkout. It reads
-the `work`/`personal` role from `~/.config/agent-system/machine.json`, or asks
-for a profile on a new machine. It installs packages and shell plugins, installs
-the pinned Apple Silicon rust-analyzer, and applies configuration.
+For an existing checkout, use `chezmoi --source "$HOME/dotfiles" init --apply`
+without a URL. Chezmoi keeps this checkout as its working tree.
+`.chezmoi/.chezmoiexternal.toml.tmpl` fetches missing Oh My Zsh and plugin
+checkouts. Existing installations stay in place.
+
+Chezmoi links `~/.local/bin/tdf` to the [patched PDF reader](pdf-tools/README.md)
+at `pdf-tools/tdf` and keeps `~/.local` owner-only. Reading positions stay
+on each Mac.
+
+Use the [standalone Rustup installer](https://rustup.rs/) for Rust.
+Zsh puts `~/.cargo/bin` on PATH for Rustup, Cargo and rustc. Install the
+language server with `rustup component add rust-analyzer`.
+[Neovim](nvim/README.md#lsp-servers)
+uses the `rust-analyzer` executable on its PATH.
+
+Install packages separately with Homebrew.
+
+```sh
+brew bundle install --no-upgrade --file="$HOME/dotfiles/Brewfile"
+```
+
+The Brewfile follows Homebrew's default Node and Python versions and installs
+Yarn through npm. Zsh exposes both `python` and `python3` outside active
+virtual environments. Use macOS's bundled curl.
+
+SketchyBar comes from a third-party tap. Review Homebrew's trust prompt.
+Install Rex separately. Follow the
+[Scope build steps](sketchybar/sketchybar-scope/README.md#build-and-install)
+to build the visualizer and grant audio recording permission.
 
 TX-02 is a separately licensed font. Install your licensed font files into
-`~/Library/Fonts` on each Mac. Both current machines have the font installed.
+`~/Library/Fonts` on each Mac.
 Complete macOS's Accessibility and keyboard-driver permissions when installing
-AeroSpace or Karabiner on a new machine; these cannot be granted by dotfiles.
+Karabiner on a new machine.
 
 Review and apply configuration deployment changes with:
 
@@ -72,11 +87,11 @@ chezmoi diff
 chezmoi apply
 ```
 
-Commit and push repository edits normally. On another machine, `git pull` in
-`~/dotfiles` updates linked config sources immediately; `chezmoi apply` installs
-new links, renders machine-specific settings, and runs changed setup scripts.
-`chezmoi update` combines the pull and apply. Reload/restart affected apps after
-changing their configuration. Rex needs `rex config reload`.
+Review `chezmoi git -- status --short` before publishing. `chezmoi push`
+commits and pushes all non-ignored changes in the checkout, including new
+files and deletions. On the other Mac, use `chezmoi update` on the same branch
+to pull and apply. Reload affected apps after changing their configuration.
+Rex needs `rex config reload`.
 
 ## Checks
 
@@ -92,8 +107,9 @@ nvim/scripts/check-config
 nvim/scripts/check-bindings
 ```
 
-The chezmoi check applies both profiles in temporary homes, checks matching
-links, preserves a sample trust entry and Git identity, and checks idempotence.
+The offline chezmoi check skips downloads and scripts. It checks links and
+the visualizer launcher in a temporary home, verifies that a sample trust
+entry and Git identity survive, and checks that a second apply leaves no changes.
 
 ## Migration backups
 

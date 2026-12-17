@@ -1,8 +1,4 @@
--- Rex keybindings migrated from zellij (~/.config/zellij/config.kdl).
--- That file sets clear-defaults=true, so only its own bindings are migrated.
--- zellij's normal mode is Rex with no mode active; its other modes are Rex key modes.
-
--- zellij bindings that run an action and then `SwitchToMode "Normal"`.
+-- Run one action and return to normal mode.
 rex.action{
   name  = "then_normal",
   title = "Run an action and return to normal mode",
@@ -13,7 +9,7 @@ rex.action{
   end,
 }
 
--- Normal mode (config.kdl:8-23 and the shared_except blocks that include normal)
+-- Normal mode
 rex.bind("alt+h", "pane.focus", { direction = "left" })
 rex.bind("alt+j", "pane.focus", { direction = "down" })
 rex.bind("alt+k", "pane.focus", { direction = "up" })
@@ -40,9 +36,7 @@ rex.bind("alt+m", "client.mode.enter", { name = "move" })
 rex.bind("alt+r", "pane.split", { direction = "right" })
 rex.bind("alt+d", "pane.split", { direction = "down" })
 
--- Locked mode (config.kdl:25-27). zellij's locked mode passes every key except
--- Ctrl g to the program, so this mode is not exclusive and hands the program
--- the keys bound above instead of running them.
+-- Locked mode forwards shortcuts to the program. Ctrl-g exits the mode.
 rex.bind("locked/ctrl+g", "client.mode.exit_all")
 for _, key in ipairs{
   "esc",
@@ -54,7 +48,7 @@ for _, key in ipairs{
   rex.bind("locked/" .. key, "pane.send_key", { key = key })
 end
 
--- Resize mode (config.kdl:28-40). Nothing in config.kdl enters it.
+-- Resize mode has no entry shortcut.
 rex.mode("resize", { exclusive = true })
 rex.bind("resize/r", "client.mode.exit_all")
 rex.bind("resize/h", "pane.resize", { direction = "left" })
@@ -66,7 +60,7 @@ rex.bind("resize/up", "pane.resize", { direction = "up" })
 rex.bind("resize/l", "pane.resize", { direction = "right" })
 rex.bind("resize/right", "pane.resize", { direction = "right" })
 
--- Pane mode (config.kdl:41-59)
+-- Pane mode
 rex.mode("pane", { exclusive = true })
 rex.bind("pane/p", "client.mode.exit_all")
 rex.bind("pane/alt+p", "client.mode.exit_all")
@@ -86,7 +80,7 @@ rex.bind("pane/x", "then_normal", { action = "pane.close" })
 rex.bind("pane/f", "then_normal", { action = "pane.zoom" })
 rex.bind("pane/c", "then_normal", { action = "pane.rename" })
 
--- Move mode (config.kdl:60-68)
+-- Move mode
 rex.mode("move", { exclusive = true })
 rex.bind("move/m", "client.mode.exit_all")
 rex.bind("move/alt+m", "client.mode.exit_all")
@@ -99,7 +93,7 @@ rex.bind("move/up", "pane.move", { direction = "up" })
 rex.bind("move/l", "pane.move", { direction = "right" })
 rex.bind("move/right", "pane.move", { direction = "right" })
 
--- Tab mode (config.kdl:69-96)
+-- Tab mode
 rex.mode("tab", { exclusive = true })
 rex.bind("tab/t", "client.mode.exit_all")
 rex.bind("tab/alt+t", "client.mode.exit_all")
@@ -124,7 +118,7 @@ rex.bind("tab/7", "then_normal", { action = "client.tab.goto", args = { index = 
 rex.bind("tab/8", "then_normal", { action = "client.tab.goto", args = { index = 8 } })
 rex.bind("tab/9", "then_normal", { action = "client.tab.goto", args = { index = 9 } })
 
--- shared_except blocks (config.kdl:174-202), bound in each migrated mode they cover.
+-- Shortcuts shared across modes.
 for _, m in ipairs{ "resize", "pane", "move", "tab" } do
   rex.bind(m .. "/ctrl+g", "client.mode.enter", { name = "locked" })
   rex.bind(m .. "/esc", "client.mode.exit_all")

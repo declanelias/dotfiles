@@ -1,0 +1,17 @@
+# Leave existing checkouts and their update policies alone.
+{{ if not (stat (joinPath .chezmoi.destDir ".oh-my-zsh")) }}
+[".oh-my-zsh"]
+type = "git-repo"
+url = "https://github.com/ohmyzsh/ohmyzsh.git"
+clone.args = ["--depth=1"]
+{{ end }}
+
+{{ range $plugin, $owner := dict "zsh-autosuggestions" "zsh-users" "zsh-syntax-highlighting" "zsh-users" "zsh-vi-mode" "jeffreytse" }}
+{{ $path := joinPath ".oh-my-zsh/custom/plugins" $plugin }}
+{{ if not (stat (joinPath $.chezmoi.destDir $path)) }}
+[{{ $path | quote }}]
+type = "git-repo"
+url = "https://github.com/{{ $owner }}/{{ $plugin }}.git"
+clone.args = ["--depth=1"]
+{{ end }}
+{{ end }}

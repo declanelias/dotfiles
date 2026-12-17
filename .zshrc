@@ -19,10 +19,10 @@ for conf in ~/.zsh/*.zsh; do
   source "$conf"
 done
 
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/declanelias/.lmstudio/bin"
-# End of LM Studio CLI section
+if [[ -d "$HOME/.lmstudio/bin" ]]; then
+  path+=("$HOME/.lmstudio/bin")
+fi
 
-export PATH="/opt/homebrew/opt/node@20/bin:$PATH"
-
-[ -f "/Users/declanelias/.ghcup/env" ] && . "/Users/declanelias/.ghcup/env" # ghcup-env
+if [[ -f "$HOME/.ghcup/env" ]]; then
+  source "$HOME/.ghcup/env"
+fi

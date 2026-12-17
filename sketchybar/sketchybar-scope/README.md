@@ -9,19 +9,26 @@ Silent passages do not hide it. This follows players that publish a macOS media
 session; arbitrary audio without a media session does not make the graph appear.
 Audio stays in memory. The tap copies playback and does not change output routing.
 
-Source is in this dotfiles directory. The live bar configuration and launcher are
-currently in `~/.config/sketchybar/`; this keeps the existing trial setup intact.
+Chezmoi links the bar configuration and plugins to `~/.config/sketchybar/`.
+The helper app is built separately.
 
 ## Build and install
 
+Run these commands from `sketchybar/sketchybar-scope/`.
+
 ```sh
-brew install media-control
+brew install felixkratz/formulae/sketchybar media-control
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
-./install.sh
+cargo build --release --locked
+app="$HOME/.local/share/sketchybar-scope/SketchyBar Scope.app"
+mkdir -p "$app/Contents/MacOS"
+cp target/release/sketchybar-scope "$app/Contents/MacOS/"
+cp Info.plist "$app/Contents/Info.plist"
+codesign --force --sign - "$app"
 ```
 
-The installer builds an ad-hoc-signed background app at
+This builds an ad-hoc-signed background app at
 `~/.local/share/sketchybar-scope/SketchyBar Scope.app`. Allow **System Audio
 Recording** when macOS prompts. If permission is changed in System Settings,
 quit the helper and reload SketchyBar to start a fresh process.
@@ -30,8 +37,8 @@ The bar config creates `music_scope` and uses `plugins/scope.sh` as its short
 startup/recovery script, checked every five seconds. It opens the separate helper
 if needed; the audio loop never runs inside the item script. The helper has a
 singleton lock, survives config reloads, and exits when its SketchyBar PID
-disappears. SketchyBar is enabled at login through its user Homebrew service
-(`sh.brew.sketchybar`); it starts the scope through this config. Logs are in
+disappears. Run `brew services start sketchybar` to enable SketchyBar at login.
+The bar starts the scope through this config. Logs are in
 `~/Library/Caches/sketchybar-scope/scope.log`.
 Launcher failures are recorded beside it in `launcher.log`.
 The launcher includes ancestor processes when locating SketchyBar, since the

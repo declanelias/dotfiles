@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Exercise both machine profiles in disposable home directories."""
+"""Check the personal dotfiles in a disposable home directory."""
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -17,13 +18,13 @@ def read_toml(path):
     return json.loads(subprocess.check_output([CHEZMOI, "execute-template", template]))
 
 
-def check_profile(profile):
+def check_deployment():
     with tempfile.TemporaryDirectory(prefix="dotfiles-check-") as directory:
         stage = Path(directory)
         home = stage / "home"
         (home / ".codex").mkdir(parents=True)
         config = stage / "chezmoi.toml"
-        config.write_text('[data]\nprofile = "' + profile + '"\n')
+        config.write_text(f"sourceDir = {json.dumps(str(ROOT))}\n")
         codex = home / ".codex/config.toml"
         codex.write_text(
             'model = "old"\n[projects."/example/personal"]\ntrust_level = "trusted"\n'
@@ -33,30 +34,39 @@ def check_profile(profile):
         gitconfig.write_text("[commit]\n    gpgsign = true\n")
         before_git = gitconfig.read_bytes()
         command = [
-            CHEZMOI, "--source", str(ROOT), "--config", str(config),
+            CHEZMOI, "--config", str(config),
             "--destination", str(home), "--persistent-state", str(stage / "state.db"),
             "--cache", str(stage / "cache"),
         ]
-        subprocess.run(command + ["apply", "--exclude", "scripts", "--force"], check=True)
+        offline = ["--exclude", "scripts,externals"]
+        subprocess.run(command + ["apply", *offline, "--force"], check=True)
         merged = read_toml(codex)
         shared = read_toml(ROOT / "codex/config.toml")
         assert merged["model"] == shared["model"]
         assert merged["projects"]["/example/personal"]["trust_level"] == "trusted"
         assert merged["tui"]["model_availability_nux"]["example"] == 3
         assert gitconfig.read_bytes() == before_git
-        for destination, source in [("nvim", "nvim"), ("karabiner", "karabiner"), ("rex/init.lua", "rex/init.lua")]:
-            assert (home / ".config" / destination).resolve() == ROOT / source
-        assert (home / ".aerospace.toml").resolve() == ROOT / "aerospace/aerospace.toml"
-        assert (home / ".config/sketchybar/sketchybarrc").exists() == (profile == "work")
-        aliases = (home / ".config/dotfiles/aliases.zsh").read_text()
-        assert ("alias journal=" in aliases) == (profile == "personal")
+        links = {
+            ".zsh": ".zsh",
+            ".zshrc": ".zshrc",
+            ".local/bin/tdf": "pdf-tools/tdf",
+            ".config/nvim": "nvim",
+            ".config/karabiner": "karabiner",
+            ".config/rex/init.lua": "rex/init.lua",
+            ".config/sketchybar/sketchybarrc": "sketchybar/sketchybarrc",
+            ".config/sketchybar/plugins": "sketchybar/plugins",
+        }
+        for destination, source in links.items():
+            assert (home / destination).resolve(strict=True) == ROOT / source, destination
+        assert os.access(home / ".local/bin/tdf", os.X_OK)
+        assert (home / ".local").stat().st_mode & 0o777 == 0o700
+        assert (home / ".config/sketchybar/plugins/scope.sh").is_file()
         before_codex = codex.read_bytes()
-        subprocess.run(command + ["apply", "--exclude", "scripts", "--force"], check=True)
+        subprocess.run(command + ["apply", *offline, "--force"], check=True)
         assert codex.read_bytes() == before_codex
-        assert not subprocess.check_output(command + ["status", "--exclude", "scripts"])
-        print(profile + ": links, profile selection, trust preservation, and idempotence passed")
+        assert not subprocess.check_output(command + ["status", *offline])
+        print("Links, SketchyBar scope, trust preservation, and idempotence passed")
 
 
 if __name__ == "__main__":
-    for machine_profile in ["work", "personal"]:
-        check_profile(machine_profile)
+    check_deployment()
